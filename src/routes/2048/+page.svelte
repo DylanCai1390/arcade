@@ -39,7 +39,7 @@
 <PageHead
   title="2048"
   description="Play 2048 in Wenjun Cai’s Arcade: slide and merge tiles with the arrow keys until one reaches 2048."
-  path="2048/"
+  path="2048"
 />
 
 <div class="container">

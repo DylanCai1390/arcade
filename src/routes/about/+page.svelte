@@ -6,7 +6,7 @@
 <PageHead
   title="About"
   description="Education, experience, projects, and skills of Wenjun Cai, software engineer and Northeastern University computer science master’s student."
-  path="about/"
+  path="about"
 />
 
 <div class="container">

@@ -7,7 +7,7 @@
 <PageHead
   title="Mini Crossword"
   description="Play a 5×5 mini crossword with an arcade theme in Wenjun Cai’s Arcade."
-  path="game/"
+  path="game"
 />
 
 <div class="container">

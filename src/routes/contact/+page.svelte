@@ -6,7 +6,7 @@
 <PageHead
   title="Contact"
   description="How to reach Wenjun Cai: email, GitHub, and LinkedIn."
-  path="contact/"
+  path="contact"
 />
 
 <div class="container">

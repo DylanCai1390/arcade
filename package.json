@@ -1,7 +1,7 @@
 {
   "name": "arcade",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Wenjun Cai's Arcade: a growing collection of browser games built with SvelteKit.",
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "prepare": "svelte-kit sync || echo ''"
   },
   "devDependencies": {
-    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/adapter-node": "^6.0.6",
     "@sveltejs/kit": "^3.1.1",
     "@sveltejs/vite-plugin-svelte": "^7.2.0",
     "svelte": "^5.57.3",
@@ -21,6 +21,6 @@
     "#lib/*": "./src/lib/*"
   },
   "dependencies": {
-    "@wenjuncai1390/arcade-core": "^1.1.0"
+    "@wenjuncai1390/arcade-core": "^1.2.0"
   }
 }
