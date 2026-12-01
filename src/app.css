@@ -11,6 +11,7 @@
   --color-accent-soft: #fff3c4;
 
   --color-error: #b42318;
+  --color-danger: #ff9b8f;
 
   --tile-2: #f6f0df;
   --tile-4: #f4e8c2;
@@ -377,6 +378,33 @@ a:hover {
   text-transform: uppercase;
 }
 
+.notice {
+  margin-bottom: var(--space-7);
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.notice > :first-child {
+  margin-top: 0;
+}
+
+.notice--error {
+  border-color: var(--color-danger);
+  border-style: solid;
+}
+
+.notice--error p {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.form-error {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -389,7 +417,7 @@ a:hover {
   border: 0;
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 64rem) {
   body {
     padding-bottom: 0;
   }

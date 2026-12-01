@@ -4,6 +4,12 @@
   import Icon from './Icon.svelte';
   import { logoPaths } from '#lib/icons.js';
   import { navItems, SITE_NAME } from '#lib/site.js';
+
+  const user = $derived(page.data.user);
+
+  function isCurrent(route) {
+    return page.route.id === route || (route !== '/' && page.route.id?.startsWith(`${route}/`));
+  }
 </script>
 
 <header class="site-header">
@@ -14,15 +20,15 @@
         <path class="logo-stick" d={logoPaths.stick} />
         <path class="logo-base" d={logoPaths.base} />
       </svg>
-      <span>{SITE_NAME}</span>
+      <span class="site-name">{SITE_NAME}</span>
     </a>
     <ul class="nav-list">
       {#each navItems as item (item.route)}
-        <li>
+        <li class:home-tab={item.route === '/'}>
           <a
             class="nav-link"
             href={resolve(item.route)}
-            aria-current={page.route.id === item.route ? 'page' : undefined}
+            aria-current={isCurrent(item.route) ? 'page' : undefined}
           >
             <span class="nav-icon"><Icon name={item.icon} /></span>
             {item.label}
@@ -30,6 +36,32 @@
         </li>
       {/each}
     </ul>
+    <div class="account">
+      {#if user}
+        <span class="user-name" title={user.email}>
+          <span class="visually-hidden">Logged in as</span>
+          {user.email.split('@')[0]}
+        </span>
+        <form method="POST" action={resolve('/logout')}>
+          <button class="account-link" type="submit">Log out</button>
+        </form>
+      {:else}
+        <a
+          class="account-link"
+          href={resolve('/login')}
+          aria-current={page.route.id === '/login' ? 'page' : undefined}
+        >
+          Log in
+        </a>
+        <a
+          class="account-link account-link--primary"
+          href={resolve('/register')}
+          aria-current={page.route.id === '/register' ? 'page' : undefined}
+        >
+          Register
+        </a>
+      {/if}
+    </div>
   </nav>
 </header>
 
@@ -66,6 +98,15 @@
     color: var(--color-accent);
   }
 
+  .site-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
   .logo {
     width: 2rem;
     height: 2rem;
@@ -82,6 +123,56 @@
 
   .logo-base {
     fill: currentColor;
+  }
+
+  .account {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .account form {
+    margin: 0;
+  }
+
+  .user-name {
+    max-width: 9rem;
+    overflow: hidden;
+    color: var(--color-text);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .account-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target);
+    padding: var(--space-1) var(--space-3);
+    background-color: transparent;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .account-link:hover,
+  .account-link[aria-current='page'] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .account-link--primary,
+  .account-link--primary:hover {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-text-inverse);
   }
 
   .nav-list {
@@ -153,7 +244,23 @@
     transform: translateY(-2px);
   }
 
-  @media (min-width: 48rem) {
+  @media (max-width: 29.99rem) {
+    .home-tab {
+      display: none;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .site-name {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+    }
+  }
+
+  @media (min-width: 64rem) {
     .site-title {
       font-size: var(--text-base);
     }
