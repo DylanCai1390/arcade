@@ -1,10 +1,11 @@
 export const SITE_NAME = 'Wenjun Cai’s Arcade';
-export const SITE_URL = 'https://dylancai1390.github.io/arcade/';
+export const SITE_URL = 'https://wenjuncai-arcade.onrender.com/';
 
 export const navItems = [
   { route: '/', label: 'Home', icon: 'home' },
   { route: '/game', label: 'Crossword', icon: 'puzzle' },
   { route: '/2048', label: '2048', icon: 'tile' },
+  { route: '/games/battleship', label: 'Battleship', icon: 'ship' },
   { route: '/about', label: 'About', icon: 'person' },
   { route: '/contact', label: 'Contact', icon: 'mail' },
 ];

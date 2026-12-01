@@ -19,7 +19,7 @@
       <h1 id="hero-heading">Welcome to the Arcade</h1>
       <p class="lead">
         A small, growing collection of browser games built by a software engineer and computer
-        science master’s student in Seattle. Two cabinets are lit up, with more on the way.
+        science master’s student in Seattle. Three cabinets are lit up, with more on the way.
       </p>
       <div class="button-row">
         <a class="button button--primary" href={resolve('/2048')}>Play 2048</a>
@@ -65,6 +65,7 @@
           title="Battleship"
           level={3}
           icon="ship"
+          href={resolve('/games/battleship')}
           description="Hide your fleet, call your shots, and sink every ship before your opponent finds yours."
         />
       </li>
