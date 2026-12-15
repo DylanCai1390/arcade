@@ -74,6 +74,7 @@
           title="Liar’s Dice"
           level={4}
           icon="dice"
+          href={resolve('/games/liars-dice')}
           description="A real-time bluffing game for three or more players. Raise the bid or call the lie."
         />
       </li>
