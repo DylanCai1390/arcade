@@ -144,7 +144,7 @@ Values that can be calculated from other state are `$derived`. The app does not 
 - In Liar’s Dice, everything is a normal form control or button. Dice are written out as numbers, and each player is listed as Connected or Disconnected in words. Game messages are announced in a status region.
 - 2048 listens for the arrow keys. On narrow or touch screens, on-screen arrow buttons appear below the board, and a hidden `aria-live` region announces the score.
 - Every 2048 tile number meets at least 4.5:1 contrast with its tile, and all text on the site meets 4.5:1.
-- The boards fit a 320px screen. Below 64rem the navigation moves to a tab bar at the bottom, and on screens narrower than 30rem the logo takes over as the Home link so every tab label fits.
+- The boards fit a 320px screen. Below 64rem the navigation moves to a tab bar at the bottom, and on screens narrower than 30rem the logo takes over as the Home link and the Contact tab is hidden (the footer has the same links) so every tab label fits.
 - Animations are short and turn off when the visitor prefers reduced motion.
 
 ## Design

@@ -24,7 +24,7 @@
     </a>
     <ul class="nav-list">
       {#each navItems as item (item.route)}
-        <li class:home-tab={item.route === '/'}>
+        <li class:home-tab={item.route === '/'} class:contact-tab={item.route === '/contact'}>
           <a
             class="nav-link"
             href={resolve(item.route)}
@@ -245,7 +245,8 @@
   }
 
   @media (max-width: 29.99rem) {
-    .home-tab {
+    .home-tab,
+    .contact-tab {
       display: none;
     }
   }

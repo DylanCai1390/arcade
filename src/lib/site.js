@@ -6,6 +6,7 @@ export const navItems = [
   { route: '/game', label: 'Crossword', icon: 'puzzle' },
   { route: '/2048', label: '2048', icon: 'tile' },
   { route: '/games/battleship', label: 'Battleship', icon: 'ship' },
+  { route: '/games/liars-dice', label: 'Liar’s Dice', icon: 'dice' },
   { route: '/about', label: 'About', icon: 'person' },
   { route: '/contact', label: 'Contact', icon: 'mail' },
 ];
