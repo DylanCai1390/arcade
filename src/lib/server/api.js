@@ -1,4 +1,14 @@
 export const API_URL = process.env.API_URL ?? 'http://localhost:3000';
+export const REALTIME_URL = process.env.REALTIME_URL ?? 'ws://localhost:3001';
+
+export function wakeRealtime() {
+  fetch(REALTIME_URL.replace(/^ws/, 'http')).catch(() => {});
+}
+
+export function nextPage(url) {
+  const next = url.searchParams.get('next') ?? '';
+  return next.startsWith('/games/') ? next : '/games/battleship';
+}
 
 export async function api(fetch, path, { method = 'GET', body } = {}) {
   try {

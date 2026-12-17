@@ -1,4 +1,5 @@
 <script>
+  import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import PageHead from '#lib/components/PageHead.svelte';
   import AuthForm from '#lib/components/auth/AuthForm.svelte';
@@ -17,7 +18,7 @@
 
   <AuthForm {form} submitLabel="Log in" pendingLabel="Logging in…" passwordAutocomplete="current-password" />
 
-  <p class="switch">New here? <a href={resolve('/register')}>Create an account</a>.</p>
+  <p class="switch">New here? <a href="{resolve('/register')}{page.url.search}">Create an account</a>.</p>
 </div>
 
 <style>
