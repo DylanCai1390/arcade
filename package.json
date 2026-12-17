@@ -1,7 +1,7 @@
 {
   "name": "arcade",
   "private": true,
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "Wenjun Cai's Arcade: a growing collection of browser games built with SvelteKit.",
   "type": "module",
   "scripts": {

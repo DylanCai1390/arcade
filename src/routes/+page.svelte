@@ -19,7 +19,7 @@
       <h1 id="hero-heading">Welcome to the Arcade</h1>
       <p class="lead">
         A small, growing collection of browser games built by a software engineer and computer
-        science master’s student in Seattle. Three cabinets are lit up, with more on the way.
+        science master’s student in Seattle. Four cabinets are lit up, with more on the way.
       </p>
       <div class="button-row">
         <a class="button button--primary" href={resolve('/2048')}>Play 2048</a>

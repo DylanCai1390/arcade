@@ -1,15 +1,16 @@
 # Wenjun Cai’s Arcade
 
-A growing collection of browser games, plus a little about the person who built them. Version 3 adds Battleship, a two-player game with accounts. The site is a SvelteKit app running on Node, and it gets every Battleship game from a separate Hono API. The rules for 2048 and Battleship live in an npm package that both use.
+A growing collection of browser games, plus a little about the person who built them. Version 4 adds Liar’s Dice, a live game for 3 to 6 players, and logging in with GitHub. The site is a SvelteKit app running on Node. It gets accounts and saved games from a separate Hono API, and Liar’s Dice runs on a separate WebSocket server. The game rules live in an npm package that all of them use.
 
 - **Live site:** https://wenjuncai-arcade.onrender.com
 - **This repository:** https://github.com/DylanCai1390/arcade
 - **API:** https://github.com/DylanCai1390/arcade-api
+- **Realtime service:** https://github.com/DylanCai1390/arcade-realtime
 - **Game logic package:** [@wenjuncai1390/arcade-core](https://www.npmjs.com/package/@wenjuncai1390/arcade-core) ([repository](https://github.com/DylanCai1390/arcade-core))
 
-CS 5610 Web Development, Fall 2026, Project 3: Battleship.
+CS 5610 Web Development, Fall 2026, Project 4: Live Game Night. The technical challenge is OAuth: Log in with GitHub.
 
-The site runs on Render’s free tier, which sleeps after about 15 minutes without visitors. The first page after a break can take up to a minute while the site and the API wake up.
+The site runs on Render’s free tier, which sleeps after about 15 minutes without visitors. The first page after a break can take up to a minute while the site, the API, and the realtime service wake up. Opening the Liar’s Dice pages sends a request to the realtime service so it starts waking up before the game connects.
 
 ## Pages
 
@@ -20,7 +21,9 @@ The site runs on Render’s free tier, which sleeps after about 15 minutes witho
 | 2048 | `/2048` | The Project 2 game, with keyboard and on-screen controls |
 | Battleship | `/games/battleship` | Games waiting for a second player, and the logged-in player’s games |
 | Battleship game | `/games/battleship/[id]` | One game: your fleet, the enemy waters, and whose turn it is |
-| Log in | `/login` | Log in with an email and password |
+| Liar’s Dice | `/games/liars-dice` | Start a room, or join one with its code |
+| Liar’s Dice room | `/games/liars-dice/[id]` | One live game. The id is the 6-character room code |
+| Log in | `/login` | Log in with an email and password, or with GitHub |
 | Register | `/register` | Create an account |
 | About | `/about` | Experience, education, projects, and skills |
 | Contact | `/contact` | Email, LinkedIn, and GitHub |
@@ -52,8 +55,11 @@ src/
 │   └── site.js                Navigation and social links
 └── routes/
     ├── games/battleship/      The game list, and one folder per game with its load and actions
+    ├── games/liars-dice/      The lobby, and the room page that connects to the realtime service
     ├── login/, register/      Forms whose actions call the API
     ├── logout/+server.js      Ends the session
+    ├── ticket/+server.js      Gets a socket ticket from the API for the logged-in player
+    ├── auth/github/           Sends the player to GitHub, and handles the way back
     └── …                      One folder for each of the other pages
 static/                        Favicon and share image
 ```
@@ -66,7 +72,28 @@ Every request to the API comes from the SvelteKit server. The browser only ever 
 - **Changing data:** logging in, registering, starting a game, joining, and firing are form actions. The forms work without JavaScript, and `use:enhance` keeps the page from reloading when JavaScript is on.
 - **Sessions:** after a successful login, the session token from the API goes into an httpOnly cookie. `handle` in `hooks.server.js` asks the API who the user is whenever the cookie is present, and `handleFetch` adds the token to each request bound for the API.
 - **Logging out:** `/logout` asks the API to delete the session, then clears the cookie.
-- **Configuration:** `API_URL` holds the API’s address. It lives in `src/lib/server/`, which SvelteKit never sends to the browser.
+- **Configuration:** `API_URL` holds the API’s address and `REALTIME_URL` holds the realtime service’s address. Both live in `src/lib/server/`, which SvelteKit never sends to the browser. The room page’s `load` passes `REALTIME_URL` to the page so the browser can open the socket.
+
+## How Liar’s Dice connects
+
+The browser talks to the realtime service directly over a WebSocket, but it never sees the session token.
+
+1. Starting a room is a form action. The API makes a new game with a 6-character code, and the player is sent to `/games/liars-dice/[code]`.
+2. The room page’s `load` asks the API for the game. A logged-out visitor is sent to log in and then back to the room. Anyone who is not a player gets a 409 page once the game has started.
+3. In the browser, the page posts to `/ticket`. That endpoint asks the API for a ticket, a signed value that names the player and expires after 30 seconds.
+4. The page opens the socket and sends the ticket and the room code as its first message.
+5. If the connection drops, the page gets a new ticket and connects again every 3 seconds, so a player who loses their connection or reloads the page lands back in the same game with their dice. When the server closes the socket on purpose (code 4000, for example because the game was opened in another tab), the page shows the reason and stops trying.
+
+The realtime service’s README lists every message.
+
+## Log in with GitHub
+
+- `/auth/github` makes a random `state` value, saves it in a cookie for 10 minutes, and sends the player to GitHub’s login page. The API builds that address, so the GitHub client id lives only in the API.
+- GitHub sends the player back to `/auth/github/callback` with a one-time code. The callback checks that `state` matches the cookie, so another site cannot start a login for the player, then deletes the cookie.
+- The callback sends the code to the API, which trades it for a GitHub token on the server. The browser never sees the token or the client secret.
+- The API returns a normal session, which goes into the same cookie a password login uses. A GitHub player gets socket tickets and plays like everyone else.
+- What happens when a GitHub email matches a password account is explained in the API’s README.
+- Development and production use two GitHub OAuth apps, one with the callback `http://localhost:5173/auth/github/callback` and one with `https://wenjuncai-arcade.onrender.com/auth/github/callback`.
 
 ## Loading, error, and empty states
 
@@ -78,7 +105,9 @@ Every request to the API comes from the SvelteKit server. The browser only ever 
 
 ## How the app uses the package
 
-The rules for both games come from `@wenjuncai1390/arcade-core`, installed from npm like any other dependency.
+The rules for every game come from `@wenjuncai1390/arcade-core`, installed from npm like any other dependency. The site, the API, and the realtime service all depend on version 1.3.0.
+
+**Liar’s Dice:** the realtime service uses `rollDice`, `isHigherBid`, and `resolveChallenge`, so every rule is checked on the server. The page only shows the state it receives.
 
 **2048:** `describeMove` gives the new board, the points earned, and where every tile went. `spawn` adds the new 2 or 4, and `hasMoves` decides when the game is over. Each tile keeps its `id`, so the keyed `each` block slides it instead of rebuilding it.
 
@@ -112,6 +141,7 @@ Values that can be calculated from other state are `$derived`. The app does not 
 - Each square of the enemy board is a button, so you can Tab to a square and press Enter to fire. Squares that cannot be fired at are disabled.
 - Hit, miss, and sunk use different shapes: a dot for a miss, a cross for a hit, and a boxed cross for a sunk ship. Your own ships are solid blocks. A key under the boards explains them, and every square has a label such as “C5, hit”.
 - The result of each shot is announced in a status region, and errors use `role="alert"`.
+- In Liar’s Dice, everything is a normal form control or button. Dice are written out as numbers, and each player is listed as Connected or Disconnected in words. Game messages are announced in a status region.
 - 2048 listens for the arrow keys. On narrow or touch screens, on-screen arrow buttons appear below the board, and a hidden `aria-live` region announces the score.
 - Every 2048 tile number meets at least 4.5:1 contrast with its tile, and all text on the site meets 4.5:1.
 - The boards fit a 320px screen. Below 64rem the navigation moves to a tab bar at the bottom, and on screens narrower than 30rem the logo takes over as the Home link so every tab label fits.
@@ -127,21 +157,21 @@ On the Battleship boards, untouched water is a dark square, a square you aim at 
 
 ## Development
 
-The app needs the API running. Start the API first (see its README), then:
+The app needs the API running, and Liar’s Dice also needs the realtime service. Start those first (see their READMEs), then:
 
 ```sh
 npm install
 npm run dev
 ```
 
-`API_URL` defaults to `http://localhost:3000`. To try a production build:
+`API_URL` defaults to `http://localhost:3000` and `REALTIME_URL` defaults to `ws://localhost:3001`. To try three Liar’s Dice players on one computer, use three different browsers or private windows, since the login is a cookie. To try a production build:
 
 ```sh
 npm run build
 npm run preview
 ```
 
-On Render, the build command is `npm install && npm run build`, the start command is `node build`, and the environment sets `API_URL` to the API’s address, `ORIGIN` to this site’s address, and `NODE_VERSION` to `24`. Pushing to `main` redeploys the site.
+On Render, the build command is `npm install && npm run build`, the start command is `node build`, and the environment sets `API_URL` to the API’s address, `REALTIME_URL` to the realtime service’s `wss://` address, `ORIGIN` to this site’s address, and `NODE_VERSION` to `24`. Pushing to `main` redeploys the site.
 
 ## Credits
 
@@ -151,4 +181,5 @@ On Render, the build command is `npm install && npm run build`, the start comman
 - **Pixel art:** The avatar, logo, social preview image, and game and navigation icons are original to this site.
 - **Visual inspiration:** The 8-bit portfolio style was inspired by [Pixel-Portfolio-Webite](https://github.com/bearlike/Pixel-Portfolio-Webite) by bearlike (MIT). No code was copied.
 - **2048:** The game is based on [2048](https://play2048.co/) by Gabriele Cirulli.
+- **Liar’s Dice:** A traditional dice game. The rules follow the course’s Project 4 description.
 - **Development:** Built with assistance from Claude.
